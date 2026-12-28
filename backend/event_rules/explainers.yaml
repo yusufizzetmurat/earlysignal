@@ -1,0 +1,46 @@
+# Patterns: lowercase regular expressions on the subject or summary (like events.yaml).
+# `with_count` is appended when the notice names more than one stock ({count} = how many); when
+# the count is unknown it is left out rather than guessed. The first matching entry wins.
+
+explainers:
+  - subject: ['spk işlem yasağı nedeniyle pay']
+    text: >-
+      Şirketle ilgili bir karar değil. SPK'nın işlem yasağı getirdiği yatırımcıların payları
+      MKK tarafından işlem görmeyen türe çevrildi. Bu şirketin payları da listede.
+    with_count: Listede {count} hisse var.
+  # Takasbank's notices name an obligation not met, never who failed: a buy-in (temerrüt alışı)
+  # or a sale (temerrüt satışı), also under its general subject
+  - subject: ['temerrüt işlemi']
+    summary: ['temerrüt sıras', '\btemerrüt işleminin tamamlanması']
+    text: >-
+      Takasbank, henüz yerine getirilmeyen bir yükümlülüğün açığını kapatmak için bu payda
+      alım ya da satım yapar. Yükümlülüğün kime ait olduğunu duyuru söylemez.
+  - summary: ['gerçekleşmeyen itfa/kupon/getiri ödemesi']
+    text: >-
+      Bir borçlanma aracının ya da kira sertifikasının kupon veya anapara ödemesi
+      yatırımcılara yapılamadı. Ödeme tutarı MKK'ya aktarılmadı.
+  - subject: ['devre kesici']
+    text: >-
+      Fiyat kısa sürede çok oynadığı için Borsa bu payda işlemlere kısa bir ara verdi, emirleri
+      tek fiyattan eşleştirdi.
+  - summary: ['volatilite bazlı tedbir']
+    text: >-
+      Fiyat çok oynadığı için Borsa bu paya geçici bir kısıtlama getirdi.
+  - subject: ['işlem iptali']
+    text: Borsa bu paydaki bazı işlemleri iptal etti.
+  - summary: ['pay sırasının işleme kapatılması']
+    text: Borsa bu payda işlemleri durdurdu.
+  - summary: ['pay sırasının işleme açılması']
+    text: Borsa bu payda işlemleri yeniden başlattı.
+  - summary: ['12-\(4\)']
+    text: >-
+      Şirkette yönetim sorumluluğu olan kişilerin ya da yakınlarının pay alım satımı. Bildirimi
+      MKK yayımlar, ayrıntılar ekteki tabloda.
+  - summary: ['yatırım fonlarına ilişkin rehber']
+    text: >-
+      SPK'nın yatırım fonları rehberine bağlı, fonlarla ilgili bir duyuru. Bu payın adı
+      duyurudaki fon bilgileri arasında geçiyor, ayrıntılar ekte.
+  - subject: ['olağan dışı fiyat']
+    text: >-
+      Pay fiyatı ya da işlem miktarı olağan dışı oynadığı için şirket, bilinen bir nedeni olup
+      olmadığını açıklıyor.

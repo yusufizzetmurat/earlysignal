@@ -1,0 +1,99 @@
+# Event files: which of a company's disclosures are steps of one development.
+#
+# A file holds links (company, disclosure) of one family. A disclosure joins a file of its
+# family that is still open (its latest item at most `window_days` earlier) when it cites one of
+# the file's disclosures by date, continues the same filer's earlier notices, names a company
+# the file names, or shares the family's subject (below). Otherwise it starts a file, linked to
+# the latest earlier file it would have joined. Patterns are matched on folded text (Turkish
+# lowercase, ı to i); names are compared as folded keys.
+
+window_days: 30
+link_days: 365    # how far back a new file looks for the earlier file it continues (by a
+                  # reference, a name or the subject; a change of counterparty for the company's
+                  # control links only within window_days)
+
+legal_forms: ['a', 'ş', 'aş', 's', 'as', 't', 'taş', 'tas', 'anonim', 'şirketi', 'ltd',
+              'şti', 'inc', 'ag', 'llc', 'oy', 'bv', 'b', 'v', 'nv', 'sa', 'plc', 'gmbh',
+              'limited', 'şirket', 'a.ş']
+# words left out of a name's key, so spellings of one name compare equal ("Örnek Turizm ve Ticaret
+# A.Ş." and "Örnek Turizm ve Tic. A.Ş.")
+fillers: ['ve', 'san', 'sanayi', 'sanayii', 'tic', 'ticaret', 'and', 'the', 'of']
+# capitalised words that open a sentence or describe a company rather than name it; a name
+# starts after the last of them ("Şirketimiz Örnek Gıda …", "Bağlı Ortaklığımız Örnek Enerji …")
+not_name: ['şirketimiz', 'şirketimizin', 'bankamız', 'bankamızın', 'ortaklığımız',
+           'bağlı', 'dolaylı', 'iştirakimiz', 'hakim', 'ana', 'grup', 'çatı', 'tüzel',
+           'kişi', 'ortağı', 'ortağımız', 'ortağımızın', 'alıcı', 'satıcı', 'sayın', 'söz',
+           'konusu', 'ilgi', 'bu', 'işbu', 'kamuoyunun', 'yönetim', 'kurulumuz', 'kurulu',
+           'genel', 'müdürlüğü', 'diğer', 'yeni', 'eski', 'unvanı', 'ile', 'olarak', 'de',
+           'da', 'en', 'tl', 'usd', 'eur', 'tarihinde', 'tarihli', 'özel', 'durum',
+           'açıklaması', 'açıklamamız', 'finansal', 'duran', 'varlık', 'edinimi', 'satışı',
+           'şirket', 'pay', 'payları', 'paylarının', 'hk', 'hakkında', 'ilişkin', 'başta',
+           'olmak', 'üzere',
+           # words before a share word that describe the shares, not their company ("Geri Alınan
+           # Payların", "Günlük Pay Geri Alım", "Azınlık Paylarının")
+           'geri', 'alınan', 'alınmış', 'günlük', 'azınlık', 'işleme', 'toplam', 'mevcut',
+           'imtiyazlı', 'imtiyazsız', 'nama', 'hamiline', 'halka', 'açık', 'kalan',
+           'çıkarılmış', 'ilave', 'tüm', 'sahip', 'olunan', 'edinilen', 'satılan', 'abd',
+           'amerikan', 'doları', 'avro', 'euro']
+# a name of these words only names no one in particular ("Katılım Bankası", "Holding")
+generic: ['türkiye', 'türk', 'anadolu', 'holding', 'yatırım', 'yatırımlar', 'yatırımları',
+          'finans', 'finansal', 'finansman', 'tasarruf', 'portföy', 'yönetimi', 'menkul',
+          'değerler', 'katılım', 'bankası', 'banka', 'grubu', 'grup', 'enerji', 'gayrimenkul',
+          'ortaklığı', 'sigorta', 'teknoloji', 'hizmetleri', 'pazarlama', 'dış', 'iç',
+          'uluslararası', 'international', 'holdings', 'group', 'company', 'emlak', 'yapı',
+          'halk', 'iş', 'ak', 'koç', 'is']
+# authorities and market institutions: named in the approvals of every deal, never a party
+authorities: ['borsa istanbul', 'sermaye piyasası kurulu', 'sermaye piyasası kurumu',
+              'rekabet kurumu', 'rekabet kurulu', 'bankacılık düzenleme ve denetleme kurumu',
+              'bankacılık düzenleme ve denetleme kurulu', 'kamuyu aydınlatma platformu',
+              'merkezi kayıt kuruluşu', 'istanbul takas ve saklama bankası', 'takasbank',
+              'hazine ve maliye bakanlığı', 'ticaret bakanlığı', 'türkiye cumhuriyet merkez bankası',
+              'tasarruf mevduatı sigorta fonu', 'ticaret sicil', 'ticaret sicili müdürlüğü',
+              'türkiye ticaret sicili gazetesi', 'kamu sermayeli kuruluş', 'spk', 'bddk', 'kap',
+              'mkk', 'tmsf', 'tcmb', 'bist', 'vadeli işlem ve opsiyon piyasası']
+own_side: ['grup çatı şirketimiz', 'grup çatı şirketi', 'hakim ortağımız', 'ana ortağımız', 'tüzel kişi ortağı',
+           'tüzel kişi ortağımız', 'ana hissedarımız', 'nihai ortağımız']
+
+intermediary_name_words: ['değerleme', 'derecelendirme', 'denetim', 'hukuk', 'avukatlık',
+                          'danışmanlık', 'danışmanlığı']
+intermediary_before: ['aracı kurum', 'aracı kuruluş', 'aracı kurumu', 'danışman',
+                      'bağımsız denetim', 'denetçi', 'değerleme', 'derecelendirme',
+                      'hukuk bürosu', 'hukuki danışman', 'yetkili kuruluş']
+intermediary_after: ['aracılığıyla', 'aracılığı ile', 'danışmanlığında',
+                     'tarafından hazırlan', 'tarafından yapılan değerleme']
+
+cite_after_date: ['tarihli', 'tarihinde', 'tarihlerinde', 'tarihlerindeki', 'tarihindeki',
+                  'günlü']
+cite_between: ['yapılan', 'yayımlanan', 'yayınlanan', 'duyurulan', 'paylaşılan', 'kamuya',
+               'kamuoyuna', 'kap', "kap'ta", 'kapta', 'ile', 'şirketimizce', 'bankamızca',
+               'tarafımızca', 'tarafımızdan', 'ilgili', 'özel', 'durum']
+cite_disclosure: ['açıklama\w*', 'duyuru\w*', 'bildirim\w*']
+# an undated reference: continues the same filer's earlier notices in an open file
+continuation: ['daha önce (yapılan|yayımlanan|duyurulan|paylaşılan|kamuya açıklanan)[^.]{0,80}(açıklama|duyuru)',
+               'önceki (özel durum )?açıklamalar',
+               '(ilgili|söz konusu) (özel durum )?açıklamamız']
+
+ownership_stake: ['buyback', 'holder_trade']
+leadership_exit: ['leadership_exit']
+leadership_fill: ['leadership_change']
+# market: measures by the exchange or SPK on the company's shares, and its answers to the
+# exchange's questions
+market_share: ['exchange_measure', 'regulator_action', 'unusual_trading']
+# types that join a file only by a reference to one of its disclosures: an answer to news
+# answers one story, and two stories about the same companies are two developments
+reference_only: ['clarification']
+# capital: the types that have a kind (other capital types join by name or reference); a
+# called-off deal is kept with the process it ends, as a cancelled raise is
+capital_kind_types: ['capital_raise', 'capital_cancelled', 'deal_cancelled', 'rating_downgrade']
+# capital: the kind of process; the first that matches the subject and summary, else the opening
+# of the text, is the file's subject
+capital_kinds:
+  bedelsiz: ['bedelsiz', 'iç kaynaklardan']
+  bedelli: ['bedelli', 'rüçhan', 'yeni pay alma']
+  tahsisli: ['tahsisli']
+  halka_arz: ['halka arz']
+  borclanma: ['borçlanma aracı', 'yapılandırılmış borçlanma', 'tahvil', 'bono', 'kira sertifika']
+  derecelendirme: ['derecelendirme', 'rating']
+# disclosure: one report period's filing problems
+disclosure_period: ['late_report', 'late_filing', 'late_notice', 'audit_disclaimer',
+                    'audit_qualified', 'going_concern']

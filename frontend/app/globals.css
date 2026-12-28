@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Petrol is the main colour. Red marks data only: high severity and unusual months. */
+@theme {
+  --color-paper: #f3f5f4;
+  --color-surface: #ffffff;
+  --color-ink: #142629;
+  --color-muted: #5b6b6d;
+  --color-rule: #d6dedd;
+  --color-brand: #0e5a5f;
+  --color-brand-soft: #e1eeee;
+  /* data colours */
+  --color-risk: #b42318;
+  --color-risk-soft: #f9e3e0;
+  --color-positive: #1b6fb5;
+  --color-hedge: #9a5d00;
+  /* sequential counts: one hue, light to dark */
+  --color-shade-1: #d7ebe9;
+  --color-shade-2: #a8d3cf;
+  --color-shade-3: #5fa7a2;
+  --color-shade-4: #0e5a5f;
+
+  --font-sans: var(--font-ui), "Helvetica Neue", Arial, sans-serif;
+  --font-reading: var(--font-read), Georgia, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #0f1a1b;
+    --color-surface: #152224;
+    --color-ink: #e5eeed;
+    --color-muted: #9aaeae;
+    --color-rule: #2a3b3d;
+    --color-brand: #6cc3bc;
+    --color-brand-soft: #1c3436;
+    --color-risk: #f07a6c;
+    --color-risk-soft: #3a1f1c;
+    --color-positive: #7ab3e6;
+    --color-hedge: #e0a84e;
+    --color-shade-1: #1d3a3b;
+    --color-shade-2: #24605f;
+    --color-shade-3: #3d8f8a;
+    --color-shade-4: #6cc3bc;
+    color-scheme: dark;
+  }
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

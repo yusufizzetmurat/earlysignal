@@ -1,0 +1,85 @@
+groups:
+  market: Borsa ve düzenleyici
+  reports: Raporlar
+  money: Ödemeler ve sermaye
+  people: Yönetim ve ortaklık
+
+questions:
+  - key: borsa-tedbiri
+    group: market
+    title: Borsa İstanbul bildirimi gelenler
+    sentence: "{n} şirketin paylarıyla ilgili Borsa İstanbul'dan tedbir, işlem sırası ya da pazar bildirimi geldi."
+    rule: Borsa İstanbul'un paylarına tedbir getirdiği ya da kaldırdığı, işlem sırasını kapattığı ya da açtığı, pazarını değiştirdiği ya da bir işlemi iptal ettiği şirketler.
+    types: [exchange_measure]
+  - key: yakin-izleme
+    kind: yip
+    group: market
+    title: Yakın İzleme Pazarı'na alınanlar
+    sentence: "{n} şirketin payları Yakın İzleme Pazarı'na alındı ya da alınacak."
+    rule: Borsa İstanbul'un paylarını Yakın İzleme Pazarı'na aldığını ya da alacağını bildirdiği şirketler.
+    types: [exchange_measure]
+  - key: tedbir-suruyor
+    kind: measure
+    group: market
+    title: Borsa tedbiri yürürlükte olanlar
+    sentence: "{n} şirkette paylara getirilen bir Borsa tedbiri yürürlükte."
+    rule: Paylarına açığa satış ve kredili işlem yasağı, brüt takas, emir paketi ya da tek fiyat tedbirlerinden biri uygulanan ve süresi dolmamış şirketler.
+    types: [exchange_measure]
+  - key: spk-islemi
+    group: market
+    title: SPK ya da düzenleyici kararıyla ilgili açıklaması olanlar
+    sentence: "{n} şirkette SPK, başka bir düzenleyici ya da mahkeme tedbiriyle ilgili açıklama var."
+    rule: SPK, başka bir düzenleyici ya da mahkemenin tedbir, kayyım, soruşturma ya da para cezası kararını bildiren ya da kararın kalktığını açıklayan şirketler.
+    types: [regulator_action]
+  - key: rapor-kap-isareti
+    group: reports
+    title: KAP'ın raporunu süresinden sonra yayımlanmış diye işaretlediği şirketler
+    sentence: "{n} şirketin finansal ya da faaliyet raporu KAP'ta süresinden sonra yayımlanmış diye işaretlendi."
+    rule: KAP'ın finansal ya da faaliyet raporunu süresinden sonra yayımlanmış diye işaretlediği şirketler. SPK'nın verdiği ek süre sayılmaz.
+    types: [late_report]
+  # a state-like question (kind extension): each row is a company named in an SPK notice that
+  # finds extra time for its report appropriate, with a last day read from that line
+  # (report_extensions, services/screener_state.py)
+  - key: rapor-ek-sure
+    kind: extension
+    group: reports
+    title: Rapor için SPK'dan ek süre alanlar
+    sentence: "{n} şirket için SPK rapora ek süre verilmesini uygun gördü."
+    rule: SPK'nın duyurusunda, finansal ya da faaliyet raporu için ek süre verilmesini uygun gördüğü şirketler. Raporun KAP'ta süresinden sonra işaretlenmesi sayılmaz.
+    types: [late_filing]
+  - key: odeme-yapilmadi
+    group: money
+    title: Ödeme yapılmadığı duyurulanlar
+    sentence: "{n} şirkette vadesi gelen bir ödemenin yapılmadığı duyuruldu."
+    rule: Kupon, anapara, itfa, kredi taksiti ya da kira sertifikası ödemesinin vadesinde yapılmadığı açıklanan şirketler.
+    types: [default, lease_default]
+  - key: sermaye-artirimi
+    group: money
+    title: Sermaye artırımı ya da halka arz açıklaması olanlar
+    sentence: "{n} şirkette sermaye artırımı ya da halka arzla ilgili açıklama var."
+    rule: Sermaye artırımı ya da halka arzla ilgili açıklaması olan şirketler.
+    types: [capital_raise]
+  - key: sermaye-vazgecme
+    group: money
+    title: Sermaye artırımı iptal edilen ya da geri çekilenler
+    sentence: "{n} şirkette sermaye artırımı, halka arz ya da hak kullanım süreci iptal edildi ya da geri çekildi."
+    rule: Sermaye artırımının, halka arzın ya da bir hak kullanım sürecinin iptal edildiğini ya da geri çekildiğini açıklayan şirketler. Birleşme, kâr payı ya da borçlanma gibi başka işlemlerin iptali sayılmaz.
+    types: [capital_cancelled]
+  - key: geri-alim
+    group: money
+    title: Pay geri alımı bildirimi olanlar
+    sentence: "{n} şirkette pay geri alımıyla ilgili bildirim var."
+    rule: Kendi paylarını geri alma kararı, geri alım işlemi ya da geri alınan payları elden çıkarma bildirimi olan şirketler. Bono ve tahvil geri alımları sayılmaz.
+    types: [buyback]
+  - key: yonetimden-ayrilik
+    group: people
+    title: Yönetimden ayrılık olanlar
+    sentence: "{n} şirkette yönetici ya da yönetim kurulu üyesi ayrıldı."
+    rule: Üst yöneticinin ya da yönetim kurulu üyesinin görevinden ayrıldığını açıklayan şirketler.
+    types: [leadership_exit]
+  - key: kontrol-ortaklik
+    group: people
+    title: Kontrol ya da ortaklık değişikliği olanlar
+    sentence: "{n} şirkette pay devri, pay alım teklifi ya da ortaklık değişikliği açıklaması var."
+    rule: Pay devri, pay alım teklifi ya da çoğunluk ortağı değişikliği açıklayan şirketler.
+    types: [control_change, holder_change_in_group]

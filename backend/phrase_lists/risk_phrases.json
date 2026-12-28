@@ -1,0 +1,254 @@
+{
+  "description": "Risk language. Each token matches as a Turkish word stem. Weight 2 is severe, 1 notable, 0.5 context.",
+  "phrases": [
+    {
+      "phrase": "temerrüt",
+      "weight": 2
+    },
+    {
+      "phrase": "konkordato",
+      "weight": 2
+    },
+    {
+      "phrase": "iflas",
+      "weight": 2
+    },
+    {
+      "phrase": "borca batık",
+      "weight": 2
+    },
+    {
+      "phrase": "ödeme güçlüğü",
+      "weight": 2
+    },
+    {
+      "phrase": "likidite sıkıntı",
+      "weight": 2
+    },
+    {
+      "phrase": "likidite riski",
+      "weight": 2
+    },
+    {
+      "phrase": "sürekliliğe ilişkin",
+      "weight": 2
+    },
+    {
+      "phrase": "işletmenin sürekliliği",
+      "weight": 1
+    },
+    {
+      "phrase": "olumsuz görüş",
+      "weight": 2
+    },
+    {
+      "phrase": "görüş vermekten kaçın",
+      "weight": 2
+    },
+    {
+      "phrase": "sermaye kaybı",
+      "weight": 2
+    },
+    {
+      "phrase": "özkaynak negatif",
+      "weight": 2
+    },
+    {
+      "phrase": "icra takibi",
+      "weight": 2
+    },
+    {
+      "phrase": "haciz",
+      "weight": 2
+    },
+    {
+      "phrase": "ihtiyati tedbir",
+      "weight": 2
+    },
+    {
+      "phrase": "seyahat yasağı",
+      "weight": 2
+    },
+    {
+      "phrase": "yurt dışı çıkış yasağı",
+      "weight": 2
+    },
+    {
+      "phrase": "gözaltı",
+      "weight": 2
+    },
+    {
+      "phrase": "tutuklan",
+      "weight": 2
+    },
+    {
+      "phrase": "soruşturma",
+      "weight": 2
+    },
+    {
+      "phrase": "piyasa bozucu",
+      "weight": 2
+    },
+    {
+      "phrase": "manipülasyon",
+      "weight": 2
+    },
+    {
+      "phrase": "devre kesici",
+      "weight": 2
+    },
+    {
+      "phrase": "brüt takas",
+      "weight": 2
+    },
+    {
+      "phrase": "tek fiyat",
+      "weight": 2
+    },
+    {
+      "phrase": "açığa satış",
+      "weight": 1
+    },
+    {
+      "phrase": "kredili işlem",
+      "weight": 1
+    },
+    {
+      "phrase": "işlem yasağı",
+      "weight": 2
+    },
+    {
+      "phrase": "volatilite bazlı tedbir",
+      "weight": 2
+    },
+    {
+      "phrase": "tedbir",
+      "weight": 1
+    },
+    {
+      "phrase": "zarar",
+      "weight": 1
+    },
+    {
+      "phrase": "dava",
+      "weight": 1
+    },
+    {
+      "phrase": "inceleme başlat",
+      "weight": 1
+    },
+    {
+      "phrase": "istifa",
+      "weight": 1,
+      "pattern": "(?<!\\w)istifa(?!de)\\w*"
+    },
+    {
+      "phrase": "iptal",
+      "weight": 1
+    },
+    {
+      "phrase": "ertele",
+      "weight": 1
+    },
+    {
+      "phrase": "gecikme",
+      "weight": 1
+    },
+    {
+      "phrase": "askıya al",
+      "weight": 1
+    },
+    {
+      "phrase": "durdurul",
+      "weight": 1
+    },
+    {
+      "phrase": "yeniden yapılandır",
+      "weight": 1
+    },
+    {
+      "phrase": "belirsizlik",
+      "weight": 1
+    },
+    {
+      "phrase": "olumsuz",
+      "weight": 1
+    },
+    {
+      "phrase": "risk",
+      "weight": 0.5
+    },
+    {
+      "phrase": "uyarı",
+      "weight": 0.5,
+      "pattern": "\\buyarı(?!nca)\\w*"
+    },
+    {
+      "phrase": "geriledi",
+      "weight": 0.5
+    },
+    {
+      "phrase": "düşüş",
+      "weight": 0.5
+    },
+    {
+      "phrase": "azaldı",
+      "weight": 0.5
+    },
+    {
+      "phrase": "el değiştir",
+      "weight": 1
+    },
+    {
+      "phrase": "kontrol değişikliği",
+      "weight": 1
+    },
+    {
+      "phrase": "pay devri",
+      "weight": 0.5
+    },
+    {
+      "phrase": "yönetim kurulu değişiklik",
+      "weight": 0.5
+    },
+    {
+      "phrase": "rekor zarar",
+      "weight": 2
+    },
+    {
+      "phrase": "yavaşla",
+      "weight": 0.5
+    }
+  ],
+  "exclude": [
+    "piyasa bozucu eylemler ve tedbirler tebliğ",
+    "riskin erken saptanması",
+    "risk yönetimi",
+    "tedbirler tebliğ",
+    "kâr veya zarar",
+    "kar veya zarar",
+    "kâr ve zarar",
+    "kar ve zarar",
+    "kâr/zarar",
+    "kar/zarar",
+    "kârı/zararı",
+    "karı/zararı",
+    "ertelenmiş vergi",
+    "ertelenen vergi",
+    "durdurulan faaliyet",
+    "riskten korunma",
+    "kredi riski",
+    "piyasa riski",
+    "kur riski",
+    "yabancı para riski",
+    "faiz oranı riski",
+    "operasyonel risk",
+    "stratejik risk",
+    "risklerin niteliği ve düzeyi",
+    "risk ve fırsat",
+    "riskler ve fırsatlar",
+    "risk envanteri",
+    "risk ve belirsizlik",
+    "riskler ve belirsizlikler"
+  ]
+}

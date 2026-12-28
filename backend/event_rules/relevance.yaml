@@ -1,0 +1,39 @@
+# How a disclosure relates to a company on whose page it appears.
+#
+#   routine: market mechanics and housekeeping (circuit breakers, index notices, rights and
+#            dividend payment notices, branch openings, monthly volume, information forms),
+#            whoever filed them; they are counted and searchable, not shown by default
+#   own:     the company's own filing
+#   listed:  a notice naming more than `listed_above` companies (trading-ban lists, fund
+#            guideline notices): the company is one of many
+#   about:   anyone else's filing about the company (acquirers, regulators, the exchange)
+#
+# Patterns are lowercase regular expressions, matched like event_rules/events.yaml.
+
+listed_above: 3
+
+# notices that act on each stock they name (an exchange measure on five stocks is a measure on
+# each): about every named company, however many there are
+each:
+  subject: ['işlem sırası kapatma', 'işlem iptali']
+  summary: ['volatilite bazlı tedbir', 'brüt takas', 'tek fiyat', 'açığa satış', 'kredili işlem',
+            'pay sırasının işleme',
+            'gerçekleşmeyen itfa/kupon/getiri ödemesi',
+            # a move into the watch market or the pre-market platform, stated as in events.yaml
+            # (a finite form, or KAP's title ending the summary), not out of it
+            "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?n[ae] alın(mıştır|acaktır)",
+            "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?n[ae] alınmasına karar veril(miştir|di)",
+            "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?nda işlem görmeye başla(mıştır|yacaktır)",
+            "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?nda işlem görecektir",
+            "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?n[ae] alınması\\s*$"]
+
+routine:
+  subject: ['devre kesici', 'bist pay endeks', 'endekslerde kullanılan', 'endeks şirketlerinde',
+            'hak kullanımı', 'pay mali hak kullanım', 'şirket genel bilgi formu',
+            'kurumsal yönetim bilgi formu', 'borçlanma araçları, yatırım fonları ve varant',
+            'kar payı dağıtım işlemlerine ilişkin bildirim', 'katılım finansı ilkeleri bilgi formu',
+            'borçlanma araçlarının / kira sertifikalarının işlem görmeye başlaması']
+  summary: ['viop', 'şube açıl', 'mağaza açılış', 'aylık gerçekleşen sözleşme büyüklüğü',
+            '^hak kullanımı', 'hak kullanım işlemleri', 'yatırımcı bazında tedbir']
+
+listed_text: ['pay piyasasında gerçekleştirilen işlemlerde sorumluluğu bulunan']

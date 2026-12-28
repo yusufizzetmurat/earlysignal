@@ -1,0 +1,478 @@
+# Event radar rules: KAP disclosures -> event types.
+#
+# Patterns are matched on Turkish-lowercased text: `subject` patterns on KAP's disclosure
+# subject (its own taxonomy), `summary` patterns on the one-line summary, which is the only
+# place the catch-all subject "Özel Durum Açıklaması (Genel)" names the event. A pattern is a
+# regular expression. A disclosure can carry several event types. `unless` patterns, matched on
+# both subject and summary, keep a rule from applying.
+#
+# `mask` patterns are blanked out of the subject, the summary and the opening of the text before
+# any other pattern of the rule reads them: a part of a title that is not the event ("Komite
+# Yapılanması") cannot make it, and cannot hide one stated beside it.
+#
+# The text (TEXT_HEAD, its opening) is read by: `text` (required, on the text or the summary:
+# auditor report headings), `text_also` (also applies when one matches, under the
+# `text_also_subject` subjects if any), `unless_text` (the rule does not apply) and
+# `unless_text_also` (text_also does not apply; the subject or the summary still may).
+#
+# severity: high (the kind of event that changes the story: exits, defaults, regulator and
+# exchange measures, control changes), medium (material but common), recurring (counted: flagged
+# only in a month that is unusual for the company and the market).
+
+# subjects that never carry an event, whatever their summary says (index notices name "Geri Alım
+# Endeksi", forms restate old facts)
+ignore_subject: ['bist pay endeks', 'endekslerde kullanılan', 'endeks şirketlerinde',
+                 'şirket genel bilgi formu', 'kurumsal yönetim bilgi formu',
+                 'pay satış bilgi formu']
+# summaries that never carry an event: derivatives-market (VİOP) notices name the share's
+# contracts, not a measure on the share
+ignore_summary: ['viop']
+
+# families group event types for display, in this order
+families:
+  ownership: Sahiplik ve kontrol
+  leadership: Yönetim
+  market: Borsa ve SPK
+  capital: Sermaye ve finansman
+  disclosure: Açıklama düzeni
+
+types:
+  control_change:
+    label: Kontrol veya ortaklık yapısı değişikliği
+    family: ownership
+    severity: high
+    summary: ['devral', 'devrine ilişkin', 'devrine yönelik', 'devir süreci', 'pay devri',
+              'pay devir', 'satın al', 'pay alım satım (ve devir )?sözleşmesi', 'pay alım teklif']
+    unless: ['finansal duran varlık edinimi', 'birleşme', "%5.{0,12}fazlasını (satın )?al",
+             'dava açılması']
+  holder_change_in_group:
+    label: Çoğunluk hissedarı değişikliği (grup içi birleşme)
+    family: ownership
+    severity: medium
+    summary: ['hissedar değişikli', 'ortak değişikli']
+  acquisition:
+    label: İştirak veya varlık edinimi
+    family: ownership
+    severity: medium
+    subject: ['finansal duran varlık edinimi']
+  group_deal:
+    label: Ana ortak veya grup şirketi işlemi
+    family: ownership
+    severity: medium
+    per_company: true
+  holder_trade:
+    # the controlling holder raising or lowering its stake while keeping control; also assigned
+    # per company when a deal leaves control where it was
+    label: Büyük ortağın pay işlemi
+    family: ownership
+    severity: medium
+    # bought-back shares sold to the holding company that controls the filer
+    text_also: ['geri alınan pay.{0,400}holding a\.ş\..{0,3}(y?e|y?a) satış',
+                'geri alınan pay.{0,400}(ana|hakim) ortağımız']
+    text_also_subject: ['geri alınan payların elden çıkarılması', 'özel durum açıklaması \(genel\)',
+                        'toptan alış satış']
+  buyback:
+    # a sale of shares bought back is a step of the same programme: the label names it
+    label: Pay geri alımı, satışı veya ortak pay alımı
+    family: ownership
+    severity: medium
+    issuer_only: true
+    subject: ['payların geri alınması', 'geri alınan payların elden çıkarılması']
+    summary: ['geri alım', 'pay alım kararı']
+    # a debt instrument bought back before it is due (a bill, a bond, a eurobond, a lease
+    # certificate) is no share buyback
+    unless: ['bono', 'tahvil', 'eurobond', 'kira sertifika', 'borçlanma ara', 'menkul kıymet geri']
+    text_also: ['geri alınan pay\w*.{0,300}satış']
+    text_also_subject: ['toptan alış satış']
+  capital_raise:
+    label: Sermaye artırımı
+    family: capital
+    severity: medium
+    # the issuing company's event: not on a broker's or a parent's page
+    issuer_only: true
+    # a registered capital ceiling is room for a raise, not a raise
+    subject: ['sermaye artırımı', 'rüçhan',
+              'yeni pay alma hakkı', 'tasarruf sahiplerine satış']
+    summary: ['sermaye artırım', 'sermaye artış', 'halka arz']
+    # a subsidiary's raise is the subsidiary's; debt prospectuses are not share capital
+    unless: ['finansal duran varlık edinimi', "%5.{0,12}fazlasını (satın )?al",
+             'esas sözleşme değişikliği',
+             'bağlı ortaklı', 'sermaye artırımına katılım', 'bono', 'tahvil', 'borçlanma aracı',
+             'kira sertifika',
+             'borçlanma araçlar', 'varsayımlar',
+             "(?s)^(?!.*(edilecek|izahname|halka arzına ilişkin|\\bek\\b))(?=.*fon['\\w]*\\s+(tamam\\w*\\s+)?kullan)\
+              .*(elde\\s+edil(en|miş)|sağlanan|kaynaklanan)\\s+fon",
+             "(?s)^(?!.*(edilecek|başvuru|izahname|halka arzına ilişkin|\\bek\\b|revize|mahsup))\
+              .*fon\\s+kullanım\\w*\\s+(yeri\\s+|yerlerine\\s+ilişkin\\s+)?(rapor|tespit)",
+             # a notice that only updates the capital in KAP's system
+             'sermaye bilgisinin güncellenmesi']
+    # a subsidiary's raise, told only in the text
+    unless_text: ['bağlı ortaklığımız.{0,150}sermaye']
+  capital_cancelled:
+    # share capital only: a capital increase or an IPO called off, withdrawn or removed. A
+    # called-off deal of another kind is deal_cancelled
+    label: Sermaye artırımı iptali
+    family: capital
+    severity: high
+    issuer_only: true
+    supersedes: [capital_raise, deal_cancelled]
+    subject: ['hak kullanım süreç iptal']
+    summary: ['(sermaye artırım|halka arz).*iptal', 'iptal.*sermaye artırım',
+              '(sermaye art+ır|sermaye artış|sermaye artım|halka arz)\w*.*(geri çek|vazgeç|yürürlükten kaldır|işlemden kaldır|iptal)']
+    unless: ['dava', 'katılım kararı', 'sehven', 'kap sisteminde', 'yeniden yayınlanacak',
+             'gruplara ayrıl', 'süreç tamamlanmıştır',
+             'genel kurul(?!.*(sermaye|kâr|kar pay|birleşme|bölünme|ayrılma hakk))',
+             'genel toplantı',
+             # a raise put off, an application updated, a process concluded: no cancellation
+             'ertelen', 'başvurunun güncellenmesi', 'sonuçland',
+             "(?s)^(?!.*(sermaye art+ır|sermaye artış|ve artırım|halka arz(?!\\w* edilme)|bedelli|bedelsiz|rüçhan|yeni pay alma)).*(ayrılma hakk|birleşme|pay alım teklif|geri alım|geri alın|k[aâ]r pay|k[aâ]r dağıt|borçlanma|kira sertifika|bono|tahvil|vdmk|\\btavan|bağlı ortaklı|sermaye sistem|esas sözleşme|sermaye azaltım|pay dışında sermaye piyasası aracı)"]
+    unless_text: ['yanlış (gösterim|şablon)', 'teknik (nedenle|arıza|araıza)',
+                  'sistemde (takılı )?kalan',
+                  'fon kullanıcı(sı)? (olarak süreç|tarafından yapılması)',
+                  'işlem tamamlandığından',
+                  "(?s)^(?!.*(sermaye art+ır|sermaye artış|ve artırım|halka arz(?!\\w* edilme)|bedelli|bedelsiz|rüçhan|yeni pay alma)).*(ayrılma hakk|birleşme|pay alım teklif|geri alım|geri alın|k[aâ]r pay|k[aâ]r dağıt|borçlanma|kira sertifika|bono|tahvil|vdmk|\\btavan|bağlı ortaklı|sermaye sistem|esas sözleşme|sermaye azaltım|pay dışında sermaye piyasası aracı|genel kurul|nisap)"]
+  deal_cancelled:
+    label: İşlem iptali
+    family: capital
+    severity: medium
+    issuer_only: true
+    subject: ['hak kullanım süreç iptal']
+    text: ['ayrılma hakk', 'birleşme', 'pay alım teklif', 'geri alım', 'geri alın',
+           'k[aâ]r pay', 'k[aâ]r dağıt', 'borçlanma', 'kira sertifika', 'bono', 'tahvil',
+           'vdmk', '\btavan', 'bağlı ortaklı', 'sermaye sistem', 'esas sözleşme',
+           'sermaye azaltım', 'pay dışında sermaye piyasası aracı']
+    unless: ['genel kurul(?!.*(sermaye|kâr|kar pay|birleşme|bölünme|ayrılma hakk))',
+             'tamamlan', 'sonu[cç]', 'süresi dolan']
+    unless_text: ['sehven', 'hatalı isin', 'isin kod\w* (hatalı|yenilen)',
+                  'tamamlandığı', 'süresi dol', 'tek bir bildirim olacak şekilde',
+                  'genel kurul toplantısının iptal',
+                  'teknik (nedenle|arıza|araıza)', 'bildirimin kapatılarak',
+                  'süreç yeniden başlatılmıştır',
+                  'genel kurul.{0,120}(ertelen|ileri bir tarih|nisap)']
+  leadership_exit:
+    label: Yönetici veya yönetim kurulu üyesi ayrılığı
+    family: leadership
+    severity: high
+    summary: ['istifa', 'görev(i|in|ler)?(den|inden|lerinden) ayrıl', 'görevden alın']
+    # a departure stated in the text with a finite verb, not a reference back to one
+    # ("istifası ile boşalan")
+    text_also: ['(genel müdür|yardımcısı|cfo|mali işler|yönetim kurulu (üyesi|başkan)|grup başkan)\w*.{0,100}(görevinden ayrıl(mıştır|acaktır|dığını)|görevlerinden ayrılmışlardır|istifa etmiştir|istifasını sunmuştur)']
+    text_also_subject: ['özel durum açıklaması \(genel\)', 'yönetim kurulu']
+    # an appointment notice that mentions the earlier resignation it fills
+    unless: ['yatırımcı ilişkileri']
+    # a seat that an earlier resignation left, now filled ("İstifa nedeniyle boşalan … üyeliğe
+    # seçim"): the appointment is leadership_change, the resignation was told before
+    mask: ['istifa\w* (nedeniyle|nedeni ile|sonucu|ile) boşalan']
+  leadership_change:
+    label: Yönetim değişikliği veya atama
+    family: leadership
+    severity: medium
+    summary: ['atan', 'ataması', 'yönetim kurulu değişikli', 'genel müdür(ün)? değişikli']
+    # an appointment made, not one still to come; 'getirilmesine' is left out because 'yerine
+    # getirilmesi' means 'fulfilment'
+    text_also: ['(boşalan|yerine) .{0,300}(atanmasına|seçilmesine)']
+    text_also_subject: ['özel durum açıklaması \(genel\)', 'yönetim kurulu']
+    # not leadership: investor relations, committee seats, candidates awaiting SPK or the AGM
+    unless: ['yatırımcı ilişkileri', 'spk.{0,40}(uygun görüş|başvuru)', 'komite(si)? üye',
+             'komite için görevlendirme', 'komitelerine', 'komite ata', 'aday']
+  exchange_measure:
+    label: Borsa tedbiri
+    family: market
+    severity: high
+    subject: ['işlem iptali', 'işlem sırası kapatma']
+    summary: ['volatilite bazlı tedbir', 'brüt takas', 'açığa satış', 'kredili işlem',
+              'tek fiyat', 'işlem iptali',
+              "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?n[ae] alın(mıştır|acaktır)",
+              "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?n[ae] alınmasına karar veril(miştir|di)",
+              "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?nda işlem görmeye başla(mıştır|yacaktır)",
+              "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?nda işlem görecektir",
+              "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?n[ae] alınması\\s*$"]
+    # in the text, only under the exchange's own notices: a halt or a reopening in KAP's words
+    # for them (the subject above, the summaries "pay sırasının işleme kapatılması / açılması"),
+    # or the move stated as above
+    text_also: ['sırası\w* işleme (kapatıl|açıl)', 'işlem sırası kapat',
+                "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?n[ae] alın(mıştır|acaktır)",
+                "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?n[ae] alınmasına karar veril(miştir|di)",
+                "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?nda işlem görmeye başla(mıştır|yacaktır)",
+                "(?:^|(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$))(?!halinde|durumunda|takdirde).)*?(yakın izleme pazar[ıi]|piyasa öncesi işlem platformu)(?!(?:(?!(?<![\\s.][a-zçğıöşüâîû])\\.(?:\\s|$)).)*?(gerek bulunma|bulunmadığ|bulunmama|değil|yok|reddedil|uygun görülme|halinde|durumunda|takdirde|talep))'?nda işlem görecektir"]
+    text_also_subject: ['bistech pay piyasası', 'pazar değişikliği', 'borsa istanbul a\.ş\. duyurusu',
+                        'işlem sırası']
+    # trades cancelled in a broker's warrants (Yapılandırılmış Ürünler ve Fon Pazarı), filed on
+    # the issuing broker's page: no measure on its shares
+    unless_text: ['yapılandırılmış ürünler ve fon pazarı', 'varant sıra']
+  regulator_action:
+    label: SPK veya düzenleyici işlemi
+    family: market
+    severity: high
+    subject: ['sermaye piyasası kurulu tedbir']
+    summary: ['tedbir kararı', 'kayyım', 'soruşturma', 'suç duyurusu', 'idari para cezası']
+    unless: ['bulunmadığ', 'suç duyurusunda bulunul',
+             'para ceza\w*.{0,80}(dava|iptal|yürütmenin durdurulması)',
+             'damping|dumping']
+    # bans on persons for trading in some company's shares: not a measure on this company; a
+    # court's interim injunction in a lawsuit the company itself filed. An injunction told
+    # beside a trustee or an SPK measure stays
+    unless_text: ['pay piyasasında gerçekleştirilen işlemlerde sorumluluğu bulunan',
+                  'şirketimiz tarafından.{0,150}açılan.{0,300}ihtiyati tedbir']
+  default:
+    label: Şirketin ödeme temerrüdü
+    family: capital
+    severity: high
+    # getiri(?!li): "değişken getirili bono" names a kind of bill, not a payment
+    summary: ['(kupon|anapara|ana para|itfa|getiri(?!li)|bono|tahvil|borçlanma arac|kira sertifika|sukuk)[^.]{0,80}(ödenme(me|di|miş)|ödeneme(me|di|miş)|yapılama(ma|msı|dı|mış)|gerçekleştirileme(me|di|miş)|gerçekleşme(me|di|miş)|gerçekleşeme(me|di|miş))',
+              '(kupon|anapara|ana para|itfa|getiri(?!li)|kira sertifika)[^.]{0,40}ödeme\w* yapılma(ma|dı|mış)',
+              'gerçekleş(meyen|tirilemeyen) (itfa|kupon|getiri)',
+              '(kredi|borç)\w* (geri )?ödemeler\w*[^.]{0,30}gecikme',
+              '(borç|kupon|anapara|ödeme|kredi)[^.]*temerrüt', 'temerrüde düş(tü|müş|mesi|ülmesi)']
+    text_also: ['(kupon|anapara|ana para|itfa|getiri(?!li))[^.]{0,160}(ödenememiştir|ödenmemiştir|ödenmedi|yapılamamıştır|yapılamadı|gerçekleştirilememiştir|gerçekleşmemiştir|ödeme\w* yapılmamıştır)']
+    text_also_subject: ['özel durum açıklaması \(genel\)', 'pay dışında sermaye piyasası aracı',
+                        'merkezi kayıt kuruluşu']
+    unless: ['iştirak', 'bağlı ortaklı', 'ana ortağımız', 'müşteri',
+             'portföy\w*(deki|de bulunan)', 'kredi derecelendirme',
+             'temerrüt (faiz|hüküm|madde|şart|olasılı)', 'halinde', 'durumu(nda|na)', 'takdirde',
+             'riski', 'bulunmamakta', 'değildir', 'gerçeği yansıtma', 'iddia',
+             'gecikme faizi ile', 'daha önce\w*[^.]{0,30}(ödenememe|yapılamama|ödenemeyen|yapılamayan|gerçekleştirilemeyen)',
+             '\(ödeme\w* yapılmıştır\)',
+             '(satış|ihrac)\w*[^.]{0,40}(gerçekleşme|gerçekleşeme|gerçekleştirileme|yapılama)']
+    # the same, on the text's opening, for the text's own reading (text_also): the text of a
+    # notice whose title names the missed payment is not read for these
+    unless_text_also: ['iştirak', 'bağlı ortaklı', 'ana ortağımız', 'müşteri',
+                       'portföy\w*(deki|de bulunan)',
+                       'gerçeği yansıtma', 'gecikme faizi ile',
+                       'daha önce[^.]{0,80}(ödenemeyen|yapılamayan|gerçekleştirilemeyen)',
+                       '(satış|ihrac)\w*[^.]{0,40}(gerçekleşme|gerçekleşeme|gerçekleştirileme|yapılama)']
+  lease_default:
+    label: Kira sertifikasında ödeme yapılmadı
+    family: capital
+    severity: medium
+    per_company: true
+  settlement_default:
+    label: Takas temerrüdü işlemi (bu payda)
+    family: market
+    severity: recurring  # a market participant's failure: only a run of them is notable
+    subject: ['temerrüt işlemi']
+    summary: ['temerrüt sıras', '\btemerrüt işleminin tamamlanması']
+
+  restructuring:
+    label: Yeniden yapılanma
+    family: capital
+    severity: high
+    summary: ['\byapılandır(?!ılmış (borçlanma|finansman))', '\byapılanma', '\bkonkordato',
+              '\biflas', '\btasfiye(?!hane)', '\bbirleşme', '\bbölünme(?!z)']
+    # a simplified merger takes in a wholly owned subsidiary; an application is not the merger
+    unless: ['kolaylaştırılmış', 'spk başvurusu', 'tasfiye protokol', 'görev yapılanması',
+             'bağlı ortaklığımız .{0,80}devralma yoluyla birleşme',
+             # a competition fine or a tax paid in instalments under a general amnesty, and a
+             # football club's settlement with UEFA on its financial fair play criteria
+             'rekabet kurumu ceza', 'bazı alacakların yeniden yapılandırılması', 'uefa',
+             'sermaye bilgisinin güncellenmesi']
+    mask: ['(komite|yönetim kurulu|üst yönetim|yatırımcı ilişkileri( (bölüm|birim|departman))?)\w* (yeniden )?yapıl(anma|andırma|andırıl)\w*',
+           '\bfon(u|un|unun|lar\w*|''un)?( süresinin sona ermesi ve)? tasfiye\w*',
+           '\btasfiye(ye konu| sürecindeki| kapsamındaki| halindeki| halinde)\b[^.;,]{0,60}?\bfon(u|un|lar\w*)?\b',
+           '\btasfiye hesap\w*', '\bsözleşme\w* tasfiye\w*']
+    unless_text: ['%100.{0,60}bağlı ortaklığımız']
+    text_also: ['ortak girişim.{0,100}tasfiye', 'tasfiye.{0,100}ortak girişim']
+    text_also_subject: ['özel durum açıklaması \(genel\)']
+  organisation_change:
+    label: Organizasyon değişikliği
+    family: leadership
+    severity: medium
+    supersedes: [restructuring]
+    summary: ['\byapılandır(?!ılmış (borçlanma|finansman))', '\byapılanma']
+    unless: ['rekabet kurumu ceza', 'bazı alacakların yeniden yapılandırılması', 'uefa',
+             # a financial one: "Finansal Yeniden Yapılandırma" (not "Finansal Duran Varlık
+             # Satışı", a subject), a debt, a loan
+             'finans(?!al duran varlık)', 'bor[cç]', 'kredi',
+             '^\s*yeniden yapılandırma\s*(hk|hakkında)?\.?\s*$',
+             'görev yapılanması']
+    mask: ['(komite|yönetim kurulu|üst yönetim|yatırımcı ilişkileri( (bölüm|birim|departman))?)\w* (yeniden )?yapıl(anma|andırma|andırıl)\w*']
+    # the company's financial state named in the opening of the text ("finansal durumu")
+    unless_text: ['%100.{0,60}bağlı ortaklığımız', 'finansal durum',
+                  'finansal yükümlülük']
+  legal_proceeding:
+    label: Dava veya hukuki süreç
+    family: disclosure
+    severity: medium
+    subject: ['aleyhine dava', 'dava açılması']
+    # the company's own criminal complaint, a court's interim injunction; a court's decision on
+    # a fine the company contests
+    summary: ['\bdava', 'iddianame', 'tahkim', 'suç duyurusunda bulunul', 'ihtiyati tedbir',
+              'mahkeme\w*.{0,100}para ceza']
+  labour_action:
+    label: Grev veya toplu iş uyuşmazlığı
+    family: leadership
+    severity: medium
+    summary: ['\bgrev', 'toplu iş (sözleşmesi )?uyuşmazl']
+  rating_downgrade:
+    # the direction is often only in the text ("notunu … düşürmüştür", "pozitiften durağana")
+    label: Kredi notu veya görünümü düşürüldü
+    family: capital
+    severity: medium
+    subject: ['kredi derecelendirme']
+    summary: ['\bnot\w*.{0,30}(düşür|indiril)', 'görünüm\w*.{0,30}negatif(e|\b)']
+    # a change, not an affirmation: "negatif olarak teyit/korumuştur" is no downgrade
+    text: ['\bnot\w*.{0,60}(düşür|indir)',
+           'görünüm\w*.{0,40}negatif\w*.{0,25}(revize|güncelle|çevir|düşür)',
+           'durağandan negatif',
+           'pozitif\w*.{0,15}(durağan|negatif)\w*.{0,25}(revize|güncelle|çevir|düşür)']
+    unless_text: ['negatif[^a-zçğıöşü]{0,2}ten']
+    unless: ['negatiften', 'yükselt', 'kaldır']
+  audit_disclaimer:
+    label: Denetçi görüş bildirmedi veya olumsuz görüş verdi
+    family: disclosure
+    severity: high
+    supersedes: [audit_qualified]
+    subject: ['finansal rapor', 'bağımsız denetim']
+    text: ['(görüş|sonuç) bildirmekten kaçınmanın dayanağı', 'olumsuz (görüşün|sonucun) dayanağı']
+  audit_qualified:
+    label: Denetçi sınırlı olumlu görüş verdi
+    family: disclosure
+    severity: high
+    subject: ['finansal rapor', 'bağımsız denetim']
+    text: ['(sınırlı olumlu|şartlı|koşullu) (görüşün|sonucun) dayanağı']
+  going_concern:
+    label: Denetçi işletmenin sürekliliğine ilişkin belirsizlik bildirdi
+    family: disclosure
+    severity: high
+    subject: ['finansal rapor', 'bağımsız denetim']
+    text: ['işletmenin sürekliliğine ilişkin önemli belirsizlik']
+  late_report:
+    label: Rapor süresinden sonra yayımlandı
+    family: disclosure
+    severity: high
+    late: true
+    supersedes: [late_notice]
+    subject: ['finansal rapor', 'faaliyet raporu']
+    unless: ['sorumluluk beyan']
+  late_notice:
+    label: Bildirim süresinden sonra yayımlandı
+    family: disclosure
+    severity: medium
+    late: true
+  late_filing:
+    label: Rapor için ek süre
+    family: disclosure
+    severity: medium
+    subject: ['ek süre']
+  asset_sale:
+    label: İştirak veya varlık satışı
+    family: ownership
+    severity: medium
+    subject: ['finansal duran varlık satışı']
+    summary: ['paylarının satış', 'pay satış']
+  material_transaction:
+    label: Önemli nitelikte işlem
+    family: ownership
+    severity: medium
+    subject: ['ayrılma hakkı']
+    summary: ['önemli nitelikte işlem']
+  clarification:
+    # an answer to news or rumours only: a correction of, or an addition to, an earlier
+    # disclosure is no event of its own
+    label: Haber veya söylentiye yanıt
+    family: disclosure
+    severity: medium
+    subject: ['haber ve söylentilere']
+    text_also: ['basın\w*\b.{0,200}haber', 'söylenti', 'gerçeği yansıtma(mak|yan)',
+                'özel durumlar tebliği[^ ]*( \(ii-15\.1\))? 9 uncu madde']
+    text_also_subject: ['özel durum açıklaması \(genel\)']
+  unusual_trading:
+    label: Olağan dışı fiyat ve miktar hareketi
+    family: market
+    severity: medium
+    subject: ['olağan dışı fiyat']
+  circuit_breaker:
+    label: Devre kesici
+    family: market
+    severity: recurring
+    subject: ['devre kesici']
+  insider_trade:
+    label: İçeriden veya büyük ortak pay işlemi
+    family: ownership
+    severity: recurring
+    subject: ['pay alım satım bildirimi', 'toptan alış satış']
+    summary: ['12-\(4\)', '12-\(1\)']
+
+ownership:
+  # routine trades in portfolios of overdue receivables: no event on any page
+  no_event: ['alacak portföy']
+  shares: ['\bpay', 'hisse']
+  # a deal without shares counts on the filer's page only when it is a business or a significant
+  # asset
+  business: ['şirket', 'banka', 'tesis', 'fabrika', 'işletme', 'santral', 'marina', 'liman',
+             'otel', 'arsa', 'parsel', 'taşınmaz', 'gayrimenkul', 'maden', 'bedel']
+  buy_subject: ['finansal duran varlık edinimi', 'maddi duran varlık alımı']
+  sell_subject: ['finansal duran varlık satışı']
+  # the direction, in this order: a sale, a purchase, then a transfer (a sale by the filer)
+  sell: ['satış', 'satıl', 'paylarımız', 'sahip olduğu', 'teklif alın', 'ön alım hakk']
+  buy: ['devral', 'satın al', 'edinim', 'edinme', 'alım(?! ?satım)', 'bağlı ortaklığımız']
+  transfer: ['devri', 'devrin', 'devir', 'devred']
+  # the filer's own shares, or its parent's, change hands
+  own_shares: ['şirketimiz(in)? (sermayesi\w* )?(çoğunluk )?pay', 'şirketimiz sermayesinin',
+               'ortaklarımızdan']
+  # in the summary only: texts define "Şirket" as whichever company they are about ("X Grubu Pay
+  # Devir Süreci": the filer's group, itself included, changes hands)
+  own_shares_summary: ['şirket (çoğunluk )?pay', 'şirket sermayesinin', 'grubu pay devir']
+  parent_shares: ['(grup çatı şirketimiz|ana ortağımız|hakim ortağımız)((?!tarafından).){0,120}pay']
+  # the filer's parent or group is the party
+  group_party: ['(grup çatı şirketi|ana ortağ|hakim ortağ|grup şirket)\w*((?!pay).){0,80}tarafından']
+  # a buyer named as a group: the companies of that group are on the buyer's side
+  group_named: ['(\w+) grubu\w* (şirketleri\w* )?tarafından']
+  # a buyer that is not the filer ("X tarafından … devralınması")
+  third_party_buyer: ['tarafından[ ,]((?!tarafından).){0,160}(devral|satın al|edin|alın)']
+  ours: ['ortaklığımız', 'şirketimiz', 'bankamız', 'tarafımız']
+  # authorities approve deals "tarafından"; they never buy
+  not_buyers: ['rekabet', 'kurul', 'kurum', 'bddk', 'spk', 'bakanlı', 'borsa']
+  # "… tarafından Şirketimizin … edinmesine izin": an authority's approval of our purchase
+  we_buy: ['şirketimizin', 'bankamızın', 'ortaklığımızın']
+  # the target's group moves with it
+  target_group: ['ve bağlı ortaklıklarının', 'bağlı şirket\w*', 'iştiraklerinin']
+  # control stays where it was
+  holder: ['payı artacak', 'pay oran\w* .{0,40}(artacak|artmış|yüksel)', 'kontrol\w* devam',
+           'kontrol\w* değişmeyecek']
+  # legal forms end a company's name in a sentence ("Beta Çimento A.Ş. paylarının")
+  legal_forms: ['a', 'ş', 'aş', 's', 'as', 't', 'taş', 'tas', 'anonim', 'şirketi', 'ltd',
+                'şti', 'inc', 'ag', 'llc']
+  # abbreviations left out when names are compared ("San. ve Tic.")
+  name_fillers: ['san', 'tic']
+  # first words of company names too common to tie two companies to one group
+  generic_first_words: ['türkiye', 'türk', 'anadolu', 'ak', 'yapı', 'emlak', 'halk', 'is', 'iş']
+
+issuer:
+  words: ['pay', 'hisse', 'sermaye', 'halka', 'bedelli', 'bedelsiz', 'tahsisli', 'rüçhan',
+          'geri']
+  buyer_words: ['alım', 'alın']
+  aliases: ['şirket', 'ortaklık']
+  subsidiary: ['bağlı ortaklı', 'iştirak', 'grup şirket']
+  intermediaries: ['menkul değerler']
+  # capitalised words that are not tickers
+  not_tickers: ['bist', 'viop', 'bddk', 'tcmb', 'tmsf', 'tefas', 'takas']
+
+# A measure on persons over trading in one company's shares acts on that company: the event and
+# `about` on the page of the company named right before the cue, `listed` and no event on the
+# other pages it names.
+market_measure:
+  type: regulator_action
+  cue: ['pay piyasasında gerçekleştirilen işlemlerde sorumluluğu bulunan']
+
+lease_issuer:
+  name: ['varlık kiralama']
+  replaces: default
+  type: lease_default
+
+lender:
+  name: ['bank(a|ası)?\b']
+  type: restructuring
+  loan: ['\bkredi\w* (yeniden )?yapılandır\w*']
+  own: ['\bbankamız', '\bkredi(miz|lerimiz)', 'kullandığımız', 'temin ettiğimiz',
+        '\bborç(larımız|umuz)']
+
+participation:
+  type: capital_raise
+  cue: ['(artırım|artış)\w* (iştirak|katıl(ın)?ma)']
+
+warrants:
+  type: exchange_measure
+  title: ['işlem iptali']
+  codes: ['IYM', 'IYF', 'AKM', 'UNLUS', 'TBY', 'TEBYT']
+  issuers: ['ISMEN', 'INFO', 'AKMEN', 'GSIPD', 'BNPPI']

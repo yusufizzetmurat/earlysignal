@@ -1,0 +1,341 @@
+# Plain text per event type (see events.yaml for the types), kept apart from explainers.yaml
+# because the hash of that file is part of the stored tag version: changing it re-tags every
+# disclosure, and these texts are only read when a page is served.
+report_topics:
+  - '\bdava(?!ran)'
+  - 'iddianame'
+  - 'tahkim'
+  - 'soruşturma'
+  - 'ihtiyati (tedbir|haciz)'
+  - 'konkordato'
+  - '\biflas'
+  - 'kayyim'
+  - 'temerrüde düş'
+  - 'işletmenin sürekliliği'
+  - 'önemli belirsizlik'
+  - 'risk(ler)? faktör'
+  - 'yönetim kurulunun değerlendirme'
+  - 'faaliyet sonuçlarina ilişkin değerlendirme'
+
+generic_titles:
+  - '^özel durum açıklaması( \(genel\))?$'
+  - '^finansal rapor$'
+  - '^özel durumlar tebliği.{0,3}nin 12-\(4\)\. maddesi gereğince yapılan açıklama$'
+  - '^(kamuyu aydınlatma platformu|borsa istanbul a\.ş\.|spk|birincil piyasa) duyurusu$'
+  - '^(açıklama|duyuru|bildirim)$'
+
+types:
+  control_change:
+    meaning: "Pay devri, devir görüşmesi ya da pay alım teklifi gibi şirketin sahipliğini ilgilendiren bir duyuru. Devir olmuş olabilir, daha başlıyor da olabilir."
+    sentence_own:
+      - "Şirket, ortaklık yapısındaki değişiklikle ilgili açıklama yaptı."
+      - "Şirket, paylarının devriyle ilgili yeni bir açıklama yaptı."
+      - "Pay devri: şirket yeni bir açıklama yaptı."
+    sentence_other:
+      - "{filer}, şirketteki pay devriyle ilgili açıklama yaptı."
+      - "{filer}, şirketle ilgili pay devri hakkında bilgi verdi."
+      - "Pay devri: {filer} yeni bir açıklama yaptı."
+  holder_change_in_group:
+    meaning: "Genelde grup içi bir birleşmeden sonra şirketin doğrudan çoğunluk ortağı değişir. Grubun en üst sahibi aynı kalabilir."
+    sentence_own:
+      - "Şirket, ortakları arasındaki değişiklikle ilgili açıklama yaptı."
+      - "Ortak değişikliği: şirket yeni bir açıklama yaptı."
+    sentence_other:
+      - "{filer}, şirketin ortak yapısındaki değişiklikle ilgili açıklama yaptı."
+      - "{filer}, şirketteki ortak değişikliği hakkında bilgi verdi."
+      - "Ortak değişikliği: {filer} yeni bir açıklama yaptı."
+  acquisition:
+    meaning: "Şirket bir iştirak ya da varlık alıyor. Alımın tamamlanıp tamamlanmadığı duyurunun metninde yazar."
+    sentence_own:
+      - "Şirket, iştirak ya da varlık edinimiyle ilgili açıklama yaptı."
+      - "Şirket, yeni bir iştirak veya varlık alımı hakkında bilgi verdi."
+      - "İştirak ya da varlık edinimi: şirket açıklama yaptı."
+    sentence_other:
+      - "{filer}, şirketin iştirak ya da varlık edinimiyle ilgili açıklama yaptı."
+      - "{filer}, şirketin bir iştirak veya varlık alımı hakkında bilgi verdi."
+      - "İştirak ya da varlık edinimi: {filer} açıklama yaptı."
+  group_deal:
+    meaning: "İşlemi şirketin ana ortağı ya da bir grup şirketi yapıyor. Şirket bu işlemde alıcı, satıcı ya da hedef değil."
+    sentence_own:
+      - "Şirket, ana ortağının ya da bir grup şirketinin işlemiyle ilgili açıklama yaptı."
+      - "Şirket, grubunda yapılan bir işlem hakkında bilgi verdi."
+      - "Grup işlemi: şirket açıklama yaptı."
+    sentence_other:
+      - "{filer}, şirketin ana ortağı ya da bir grup şirketinin işlemiyle ilgili açıklama yaptı."
+      - "{filer}, şirketin grubunda yapılan bir işlem hakkında bilgi verdi."
+      - "Grup işlemi: {filer} açıklama yaptı."
+  holder_trade:
+    meaning: "Şirketi kontrol eden ortağın pay alışı ya da satışı bildirildi. Şirketin geri aldığı payların ortağa devri de bu türe girer. Kontrol el değiştirmez."
+    sentence_own:
+      - "Şirket, büyük ortağının pay işlemiyle ilgili açıklama yaptı."
+      - "Şirket, büyük ortağının payları üzerindeki bir işlemi duyurdu."
+      - "Büyük ortağın pay işlemi: şirket açıklama yaptı."
+    sentence_other:
+      - "{filer}, şirketin büyük ortağının pay işlemiyle ilgili açıklama yaptı."
+      - "{filer}, şirketin büyük ortağının payları üzerindeki bir işlemi duyurdu."
+      - "Büyük ortağın pay işlemi: {filer} açıklama yaptı."
+  buyback:
+    meaning: "Şirketin kendi payları için geri alım ya da elden çıkarma bildirimi yapıldı. Çoğu zaman günlük işlem bildirimidir."
+    sentence_own:
+      - "Şirket, kendi paylarındaki bir alım ya da satışla ilgili açıklama yaptı."
+      - "Paylarında alım ya da satış: şirket yeni bir bildirim yaptı."
+      - "Şirket, kendi payları üzerindeki bir işlem hakkında bilgi verdi."
+    sentence_other:
+      - "{filer}, şirketin kendi paylarındaki bir alım ya da satışla ilgili açıklama yaptı."
+      - "{filer}, şirketin kendi payları üzerindeki bir işlem hakkında bilgi verdi."
+      - "Paylarında alım ya da satış: {filer} açıklama yaptı."
+  capital_raise:
+    meaning: "Bedelli mi bedelsiz mi olduğu ve hangi aşamada olduğu çoğu zaman başlıkta yazar."
+    sentence_own:
+      - "Şirket, sermaye artırımı ya da halka arzla ilgili açıklama yaptı."
+      - "Sermaye artırımı veya halka arz: şirket yeni bir açıklama yaptı."
+      - "Şirket, sermaye artırımı ya da halka arz hakkında bilgi verdi."
+    sentence_other:
+      - "{filer}, şirketin sermaye artırımı ya da halka arzıyla ilgili açıklama yaptı."
+      - "{filer}, şirketin sermaye artırımı veya halka arzı hakkında bilgi verdi."
+      - "Sermaye artırımı veya halka arz: {filer} yeni bir açıklama yaptı."
+  capital_cancelled:
+    meaning: "Daha önce duyurulan bir sermaye artırımı, halka arz ya da hak kullanım sürecinin iptali ya da geri çekilmesiyle ilgili duyuru."
+    sentence_own:
+      - "Şirket, bir sermaye artırımı, halka arz ya da hak kullanım sürecinin iptaliyle ilgili açıklama yaptı."
+      - "Şirket, sermaye artırımı, halka arz ya da hak kullanım sürecinin iptali hakkında bilgi verdi."
+      - "İptal: şirket, bir sermaye artırımı ya da hak kullanım süreciyle ilgili açıklama yaptı."
+    sentence_other:
+      - "{filer}, şirketin bir sermaye artırımı, halka arz ya da hak kullanım sürecinin iptaliyle ilgili açıklama yaptı."
+      - "{filer}, şirketin sermaye artırımı, halka arz ya da hak kullanım sürecinin iptali hakkında bilgi verdi."
+      - "İptal: {filer}, şirketin bir sermaye artırımı ya da hak kullanım süreciyle ilgili açıklama yaptı."
+  deal_cancelled:
+    meaning: "Birleşme, pay geri alımı, kâr payı dağıtımı ya da borçlanma aracı ihracı gibi duyurulmuş bir işlemin KAP'taki hak kullanım süreci iptal edildi. Sermaye artırımı bu türe girmez."
+    sentence_own:
+      - "Şirket, duyurduğu bir işlemle ilgili sürecin iptal edildiğini bildirdi."
+      - "İşlem iptali: şirket, duyurduğu bir işlemle ilgili açıklama yaptı."
+      - "Şirketin duyurduğu bir işlemle ilgili hak kullanım süreci iptal edildi."
+    sentence_other:
+      - "{filer}, şirketin duyurduğu bir işlemle ilgili sürecin iptal edildiğini bildirdi."
+      - "İşlem iptali: {filer}, şirketin duyurduğu bir işlemle ilgili açıklama yaptı."
+      - "{filer}, şirketin bir işlemiyle ilgili hak kullanım sürecinin iptal edildiğini bildirdi."
+  leadership_exit:
+    meaning: "Bir yönetici ya da yönetim kurulu üyesi görevinden ayrılıyor ya da alınıyor. Nedeni duyuruda her zaman yazmaz."
+    sentence_own:
+      - "Şirket, yönetimden bir ayrılığı duyurdu."
+      - "Yönetimde bir ayrılık var. Şirket duyurdu."
+      - "Şirket, yönetim kadrosundan bir çıkışı bildirdi."
+    sentence_other:
+      - "{filer}, şirketin yönetiminden bir ayrılığı duyurdu."
+      - "Yönetimde bir ayrılık var. {filer} duyurdu."
+      - "{filer}, şirketin yönetim kadrosundan bir çıkışı bildirdi."
+  leadership_change:
+    meaning: "Yeni bir atama ya da yönetim kurulunda değişiklik. Atanan kişinin adı ve görevi çoğu zaman duyuruda yazar."
+    sentence_own:
+      - "Şirket, yönetimdeki bir atamayla ilgili açıklama yaptı."
+      - "Yönetim kadrosunda değişiklik: şirket yeni bir açıklama yaptı."
+      - "Şirket, yönetimdeki bir görevlendirme hakkında bilgi verdi."
+    sentence_other:
+      - "{filer}, şirketin yönetimindeki bir atamayla ilgili açıklama yaptı."
+      - "Yönetim kadrosunda değişiklik: {filer} yeni bir açıklama yaptı."
+      - "{filer}, şirketin yönetimindeki bir görevlendirme hakkında bilgi verdi."
+  exchange_measure:
+    meaning: "Borsa, payın nasıl işlem göreceğini belirliyor: tedbir, işlemin durdurulması, iptali ya da yeniden başlaması, pazar değişikliği olabilir. Şirketin kendi kararı değildir."
+    sentence_other:
+      - "Borsa İstanbul, payın işlem koşullarıyla ilgili duyuru yayımladı."
+      - "Borsa İstanbul, bu pay için yeni bir duyuru yayımladı."
+      - "Payın işlem düzeniyle ilgili yeni bir Borsa İstanbul duyurusu var."
+  regulator_action:
+    meaning: "SPK ya da başka bir kurum şirket hakkında tedbir, soruşturma, suç duyurusu, kayyım ya da idari para cezası kararı almış olabilir. Hangisi olduğu duyurunun metninde yazar."
+    sentence_own:
+      - "Şirket, hakkındaki bir düzenleyici işlemle ilgili açıklama yaptı."
+      - "Şirket, hakkındaki bir tedbir, soruşturma ya da idari işlemle ilgili bilgi verdi."
+      - "Şirketle ilgili düzenleyici işlem: şirket açıklama yaptı."
+    sentence_other:
+      - "{filer}, şirket hakkındaki bir düzenleyici işlemle ilgili açıklama yaptı."
+      - "{filer}, şirket hakkındaki bir tedbir, soruşturma ya da idari işlemle ilgili bilgi verdi."
+      - "Şirketle ilgili düzenleyici işlem: {filer} açıklama yaptı."
+  default:
+    meaning: "Şirketin bir borç ödemesi vadesinde yapılmadı: bono, tahvil ya da kira sertifikasının kuponu veya anaparası ya da bir kredi taksiti. Ödemenin sonradan yapılıp yapılmadığını sonraki açıklamalar söyler."
+    sentence_own:
+      - "Şirket, vadesi gelen bir borç ödemesinin yapılmadığını duyurdu."
+      - "Şirket, bir borç ödemesinin vadesinde yapılmadığını bildirdi."
+      - "Vadesinde yapılmayan borç ödemesi: şirket açıklama yaptı."
+    sentence_other:
+      - "{filer}, şirketin vadesi gelen bir borç ödemesinin yapılmadığını duyurdu."
+      - "{filer}, şirketin bir borç ödemesinin vadesinde yapılmadığını bildirdi."
+      - "Vadesinde yapılmayan borç ödemesi: {filer} duyurdu."
+  lease_default:
+    meaning: "Şirketin ihraç ettiği bir kira sertifikasında yatırımcıya bir ödeme vadesinde yapılmadı. Kira sertifikasında bu ödemenin kaynağı, fon kullanıcısının şirkete yaptığı ödemedir."
+    sentence_own:
+      - "Şirket, ihraç ettiği kira sertifikasında bir ödemenin yapılmadığını duyurdu."
+      - "Şirketin ihraç ettiği kira sertifikasında bir ödeme yapılmadı: şirket açıklama yaptı."
+    sentence_other:
+      - "{filer}, şirketin ihraç ettiği kira sertifikasında bir ödemenin yapılmadığını duyurdu."
+      - "Şirketin ihraç ettiği kira sertifikasında yapılmayan ödeme: {filer} duyurdu."
+  settlement_default:
+    meaning: "Takasbank, henüz yerine getirilmeyen bir yükümlülüğün açığını kapatmak için bu payda alım ya da satım yapar. Yükümlülüğün kime ait olduğunu duyuru söylemez."
+    sentence_other:
+      - "Takasbank, bu payda bir temerrüt işlemi duyurdu."
+      - "Takasbank, bu paydaki bir takas temerrüdü işlemiyle ilgili bildirim yaptı."
+      - "Bu payda takas temerrüdü: Takasbank duyurdu."
+    count_noun: "takas temerrüdü bildirimi"
+  restructuring:
+    meaning: "Birleşme, bölünme, borç ya da finansal yapılandırma, konkordato ya da tasfiye gibi bir süreç. Şirketin kendisiyle mi, ilişkili bir şirketle mi ilgili olduğunu duyuru söyler."
+    sentence_own:
+      - "Şirket, birleşme, borç yapılandırması ya da tasfiye gibi bir süreçle ilgili açıklama yaptı."
+      - "Şirket, finansal yapılandırma, birleşme ya da konkordato gibi bir konuda bilgi verdi."
+      - "Yapılandırma: şirket, birleşme, bölünme ya da borç yapılandırması gibi bir konuda açıklama yaptı."
+    sentence_other:
+      - "{filer}, şirketin birleşme, borç yapılandırması ya da tasfiye gibi bir süreciyle ilgili açıklama yaptı."
+      - "{filer}, şirketin finansal yapılandırma, birleşme ya da konkordato gibi bir konusunda bilgi verdi."
+      - "Yapılandırma: {filer}, şirketin birleşme, bölünme ya da borç yapılandırması gibi bir süreciyle ilgili açıklama yaptı."
+  organisation_change:
+    meaning: "Şirket, organizasyonunu, bir iş kolunu ya da grup yapısını yeniden düzenlediğini ya da düzenleyeceğini duyurdu. Borç ya da finansal yapılandırma bu türe girmez."
+    sentence_own:
+      - "Şirket, organizasyonundaki bir değişiklikle ilgili açıklama yaptı."
+      - "Organizasyon değişikliği: şirket yeni bir açıklama yaptı."
+      - "Şirket, organizasyon ya da grup yapısındaki bir düzenleme hakkında bilgi verdi."
+    sentence_other:
+      - "{filer}, şirketin organizasyonundaki bir değişiklikle ilgili açıklama yaptı."
+      - "Organizasyon değişikliği: {filer} yeni bir açıklama yaptı."
+      - "{filer}, şirketin organizasyon ya da grup yapısındaki bir düzenleme hakkında bilgi verdi."
+  legal_proceeding:
+    meaning: "Bir dava, iddianame ya da tahkim süreci anlatılıyor. Karar çıkıp çıkmadığı duyurunun metninde yazar."
+    sentence_own:
+      - "Şirket, bir dava ya da hukuki süreçle ilgili açıklama yaptı."
+      - "Hukuki süreç: şirket yeni bir açıklama yaptı."
+      - "Şirket, bir dava ya da tahkim konusunu duyurdu."
+    sentence_other:
+      - "{filer}, şirketin bir dava ya da hukuki süreciyle ilgili açıklama yaptı."
+      - "Hukuki süreç: {filer} yeni bir açıklama yaptı."
+      - "{filer}, şirketin bir dava ya da tahkim konusunu duyurdu."
+  labour_action:
+    meaning: "Grev ya da toplu iş sözleşmesi görüşmelerinde uyuşmazlık. Sürecin hangi aşamada olduğu duyurunun metninde yazar."
+    sentence_own:
+      - "Şirket, bir grev ya da toplu iş uyuşmazlığıyla ilgili açıklama yaptı."
+      - "Grev veya toplu sözleşme uyuşmazlığı: şirket açıklama yaptı."
+      - "Şirket, toplu iş sözleşmesi ya da grevle ilgili bilgi verdi."
+    sentence_other:
+      - "{filer}, şirketin bir grev ya da toplu iş uyuşmazlığıyla ilgili açıklama yaptı."
+      - "Grev veya toplu sözleşme uyuşmazlığı: {filer} açıklama yaptı."
+      - "{filer}, şirketin toplu iş sözleşmesi ya da grevle ilgili bilgi verdi."
+  rating_downgrade:
+    meaning: "Derecelendirme kuruluşu şirketin kredi notunu ya da notunun görünümünü düşürmüş. Yeni not ve kuruluşun gerekçesi metinde yazar."
+    sentence_own:
+      - "Şirket, kredi notu ya da görünümüyle ilgili açıklama yaptı."
+      - "Kredi notu: şirket yeni bir açıklama yaptı."
+      - "Şirket, bir derecelendirme kuruluşunun kararını duyurdu."
+    sentence_other:
+      - "{filer}, şirketin kredi notu ya da görünümüyle ilgili açıklama yaptı."
+      - "Kredi notu: {filer} yeni bir açıklama yaptı."
+      - "{filer}, şirketin kredi notuyla ilgili bir karar duyurdu."
+  audit_disclaimer:
+    meaning: "Denetçi, tablolar hakkında ya hiç görüş bildirmemiş ya da olumsuz görüş vermiş. Gerekçesi raporun denetçi bölümünde."
+    sentence_own:
+      - "Şirketin finansal raporunda denetçi görüş bildirmekten kaçındı ya da olumsuz görüş verdi."
+      - "Şirket, denetçinin olumsuz görüş verdiği ya da görüş bildirmediği bir finansal rapor yayımladı."
+      - "Finansal rapor yayımlandı: denetçi görüş bildirmedi ya da olumsuz görüş verdi."
+    sentence_other:
+      - "{filer}, şirketin denetçisinin görüş bildirmediği ya da olumsuz görüş verdiği bir finansal rapor yayımladı."
+      - "Şirketin finansal raporunda denetçi görüş bildirmedi ya da olumsuz görüş verdi. Raporu {filer} yayımladı."
+      - "Finansal rapor: {filer} yayımladı, denetçi görüş bildirmedi ya da olumsuz görüş verdi."
+  audit_qualified:
+    meaning: "Denetçi, raporun belirli bir kalemine katılmadığını ya da onu doğrulayamadığını yazmış. Hangi kalem olduğu raporun denetçi bölümünde."
+    sentence_own:
+      - "Denetçi, şirketin finansal raporuna sınırlı olumlu görüş verdi."
+      - "Şirket, denetçinin sınırlı olumlu görüş verdiği bir finansal rapor yayımladı."
+      - "Finansal raporda denetçi sınırlı olumlu görüş bildirdi."
+    sentence_other:
+      - "Denetçi, şirketin finansal raporuna sınırlı olumlu görüş verdi. Raporu {filer} yayımladı."
+      - "{filer}, şirketin denetçisinin sınırlı olumlu görüş verdiği bir finansal rapor yayımladı."
+      - "Finansal rapor: {filer} yayımladı, denetçi sınırlı olumlu görüş bildirdi."
+  going_concern:
+    meaning: "Denetçi, şirketin faaliyetini sürdürebilmesiyle ilgili önemli bir belirsizlik yazmış. Tek başına şirketin kapanacağı anlamına gelmez. Belirsizliğin ne olduğu raporun denetçi bölümünde."
+    sentence_own:
+      - "Şirketin finansal raporunda denetçi, işletmenin sürekliliğiyle ilgili belirsizliğe dikkat çekti."
+      - "Şirket, denetçinin işletmenin sürekliliği konusunda belirsizlik bildirdiği bir finansal rapor yayımladı."
+      - "Denetçi, finansal rapora işletmenin sürekliliği konusunda not düştü."
+    sentence_other:
+      - "{filer}, şirketin denetçisinin işletmenin sürekliliği konusunda belirsizlik bildirdiği bir finansal rapor yayımladı."
+      - "Şirketin finansal raporunda denetçi, işletmenin sürekliliğiyle ilgili belirsizliğe dikkat çekti. Raporu {filer} yayımladı."
+      - "Finansal rapor: {filer} yayımladı, denetçi işletmenin sürekliliği konusunda not düştü."
+  late_report:
+    meaning: "KAP, raporun yasal süresinden sonra yayımlandığını kendisi işaretlemiş. Gecikmenin nedeni bu işaretten anlaşılmaz."
+    sentence_own:
+      - "Şirketin bir raporu, KAP'a göre süresinden sonra yayımlandı."
+      - "KAP, şirketin bir raporunu süresinden sonra yayımlanmış diye işaretledi."
+      - "Şirket, bir raporunu geç yayımladı. KAP bunu işaretledi."
+    sentence_other:
+      - "{filer}, şirketin bir raporunu yayımladı. KAP bunu süresinden sonra yayımlanmış diye işaretledi."
+      - "KAP, şirketin bir raporunu süresinden sonra yayımlanmış diye işaretledi. Raporu {filer} verdi."
+      - "{filer} yayımladı: şirketin bir raporu KAP'a göre süresinden sonra çıktı."
+  late_notice:
+    meaning: "KAP, bildirimin yasal süresinden sonra yayımlandığını kendisi işaretlemiş. Gecikmenin nedeni bu işaretten anlaşılmaz."
+    sentence_own:
+      - "Şirketin bir bildirimi, KAP'a göre süresinden sonra yayımlandı."
+      - "KAP, şirketin bir bildirimini süresinden sonra yayımlanmış diye işaretledi."
+      - "Şirket, bir bildirimini geç yaptı. KAP bunu işaretledi."
+    sentence_other:
+      - "{filer}, şirketin bir bildirimini yayımladı. KAP bunu süresinden sonra yayımlanmış diye işaretledi."
+      - "KAP, şirketin bir bildirimini süresinden sonra yayımlanmış diye işaretledi. Bildirimi {filer} yaptı."
+      - "{filer} yayımladı: şirketin bir bildirimi KAP'a göre süresinden sonra çıktı."
+  late_filing:
+    meaning: "SPK, şirketin raporu için istediği ek süreyi değerlendirdi. Duyuru nedenini her zaman söylemez, birçok şirketi birlikte sıralayabilir."
+    sentence_other:
+      - "KAP'ta, şirketin raporu için ek süre duyuruldu."
+      - "KAP, şirketin raporu için ek süre duyurusu yayımladı."
+      - "Rapor için ek süre: KAP duyurdu."
+  asset_sale:
+    meaning: "Şirket bir iştirakini ya da varlığını satıyor. Satışın tamamlanıp tamamlanmadığı duyurunun metninde yazar."
+    sentence_own:
+      - "Şirket, bir iştirak ya da varlığın satışıyla ilgili açıklama yaptı."
+      - "Şirket, bir iştirak veya varlık satışı hakkında bilgi verdi."
+      - "İştirak ya da varlık satışı: şirket yeni bir açıklama yaptı."
+    sentence_other:
+      - "{filer}, şirketin bir iştirak ya da varlık satışıyla ilgili açıklama yaptı."
+      - "{filer}, şirketin bir iştirak veya varlık satışı hakkında bilgi verdi."
+      - "İştirak ya da varlık satışı: {filer} yeni bir açıklama yaptı."
+  material_transaction:
+    meaning: "Mevzuat bazı işlemleri önemli nitelikte sayar. Bu tür işlemlerde ortaklara ayrılma hakkı doğabilir."
+    sentence_own:
+      - "Şirket, önemli nitelikte bir işlemle ilgili açıklama yaptı."
+      - "Önemli nitelikte işlem: şirket yeni bir açıklama yaptı."
+      - "Şirket, mevzuatın önemli saydığı bir işlem hakkında bilgi verdi."
+    sentence_other:
+      - "{filer}, şirketin önemli nitelikte bir işlemiyle ilgili açıklama yaptı."
+      - "Önemli nitelikte işlem: {filer} yeni bir açıklama yaptı."
+      - "{filer}, mevzuatın önemli saydığı bir işlem hakkında bilgi verdi."
+  clarification:
+    meaning: "Şirket, hakkında çıkan haber ya da söylentiyle ilgili bilgi veriyor. Haberi doğruluyor ya da yalanlıyor olabilir."
+    sentence_own:
+      - "Şirket, hakkında çıkan haber ya da söylentiye yanıt verdi."
+      - "Haber ya da söylenti: şirket yanıt verdi."
+      - "Şirket, kendisiyle ilgili bir haber veya söylenti için açıklama yaptı."
+    sentence_other:
+      - "{filer}, şirket hakkında çıkan haber ya da söylentiye yanıt verdi."
+      - "Haber ya da söylenti: {filer} yanıt verdi."
+      - "{filer}, şirketle ilgili bir haber veya söylenti için açıklama yaptı."
+  unusual_trading:
+    meaning: "Fiyat ya da işlem miktarı olağan dışı oynayınca şirket, bilinen bir nedeni olup olmadığını açıklar. Cevap “bilinen neden yok” da olabilir."
+    sentence_own:
+      - "Şirket, pay fiyatı ya da işlem miktarındaki olağan dışı hareketle ilgili açıklama yaptı."
+      - "Payda olağan dışı fiyat ya da miktar hareketi: şirket açıklama yaptı."
+      - "Şirket, payındaki olağan dışı harekete bilinen bir neden olup olmadığını bildirdi."
+    sentence_other:
+      - "{filer}, şirketin pay fiyatı ya da işlem miktarındaki olağan dışı hareketle ilgili açıklama yaptı."
+      - "Payda olağan dışı fiyat ya da miktar hareketi: {filer} açıklama yaptı."
+      - "{filer}, şirketin payındaki olağan dışı harekete bilinen bir neden olup olmadığını bildirdi."
+  circuit_breaker:
+    meaning: "Fiyat kısa sürede çok oynayınca Borsa işlemleri birkaç dakika durdurur. Sık görülür, tek başına bir şey söylemez."
+    sentence_other:
+      - "Borsa, payda işlemleri kısa süreliğine durdurdu."
+      - "Payda devre kesici uygulandı: Borsa duyurdu."
+      - "Borsa, bu payda devre kesici uygulamasını duyurdu."
+    count_noun: "devre kesici bildirimi"
+  insider_trade:
+    meaning: "Şirket payında alış ya da satış bildirildi. Bildirimi yönetici ya da büyük ortak, MKK veya Borsa yapmış olabilir."
+    sentence_own:
+      - "Şirket, bir yöneticisi ya da büyük ortağının pay alım satımını duyurdu."
+      - "Pay alım satım bildirimi: şirket yeni bir açıklama yaptı."
+      - "Şirket, bir pay alım satım bildirimi yaptı."
+    sentence_other:
+      - "{filer}, şirketin yöneticisi ya da büyük ortağının pay işlemini bildirdi."
+      - "Pay alım satım bildirimi: {filer} açıkladı."
+      - "{filer}, şirket paylarında bir alım satım bildirimi yaptı."
+    count_noun: "pay alım satım bildirimi"

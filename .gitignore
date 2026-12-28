@@ -1,0 +1,20 @@
+.DS_Store
+.idea/
+.vscode/
+
+.env
+.env.*
+!.env.example
+
+__pycache__/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+node_modules/
+.next/
+
+# imported filings and prices stay out of the repository
+/data/*
+!/data/.gitkeep

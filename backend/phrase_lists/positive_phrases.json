@@ -1,0 +1,152 @@
+{
+  "description": "Positive language. Each token matches as a Turkish word stem.",
+  "phrases": [
+    {
+      "phrase": "rekor kâr",
+      "weight": 2
+    },
+    {
+      "phrase": "rekor kar",
+      "weight": 2
+    },
+    {
+      "phrase": "güçlü büyüme",
+      "weight": 2
+    },
+    {
+      "phrase": "hedeflerin üzerinde",
+      "weight": 2
+    },
+    {
+      "phrase": "beklentileri aştı",
+      "weight": 2
+    },
+    {
+      "phrase": "temettü artışı",
+      "weight": 2
+    },
+    {
+      "phrase": "güçlü nakit akışı",
+      "weight": 2
+    },
+    {
+      "phrase": "güçlü finansal yapı",
+      "weight": 1
+    },
+    {
+      "phrase": "güçlü sermaye",
+      "weight": 1
+    },
+    {
+      "phrase": "artan kârlılık",
+      "weight": 1
+    },
+    {
+      "phrase": "artan karlılık",
+      "weight": 1
+    },
+    {
+      "phrase": "kârlılık art",
+      "weight": 1
+    },
+    {
+      "phrase": "karlılık art",
+      "weight": 1
+    },
+    {
+      "phrase": "pazar payı kazan",
+      "weight": 2
+    },
+    {
+      "phrase": "pazar payını artır",
+      "weight": 2
+    },
+    {
+      "phrase": "rekor",
+      "weight": 1,
+      "pattern": "(?<!\\w)rekor(?!\\s+zarar)\\w*"
+    },
+    {
+      "phrase": "büyüme",
+      "weight": 0.5
+    },
+    {
+      "phrase": "yükseldi",
+      "weight": 0.5
+    },
+    {
+      "phrase": "arttı",
+      "weight": 0.5
+    },
+    {
+      "phrase": "olumlu",
+      "weight": 1
+    },
+    {
+      "phrase": "başarı",
+      "weight": 0.5,
+      "pattern": "(?<!\\w)başarı(?!sız)\\w*"
+    },
+    {
+      "phrase": "ödül",
+      "weight": 0.5
+    },
+    {
+      "phrase": "yeni şube",
+      "weight": 0.5
+    },
+    {
+      "phrase": "faaliyete başla",
+      "weight": 0.5
+    },
+    {
+      "phrase": "sözleşme imzala",
+      "weight": 1
+    },
+    {
+      "phrase": "anlaşma imzala",
+      "weight": 1
+    },
+    {
+      "phrase": "ihale kazan",
+      "weight": 1
+    },
+    {
+      "phrase": "kapasite artır",
+      "weight": 1
+    },
+    {
+      "phrase": "ihracat art",
+      "weight": 1
+    },
+    {
+      "phrase": "iş birliği",
+      "weight": 0.5
+    },
+    {
+      "phrase": "derecelendirme notu yükselt",
+      "weight": 2
+    },
+    {
+      "phrase": "not artırım",
+      "weight": 1
+    },
+    {
+      "phrase": "kar payı dağıt",
+      "weight": 1
+    },
+    {
+      "phrase": "kâr payı dağıt",
+      "weight": 1
+    },
+    {
+      "phrase": "bedelsiz sermaye artırımı",
+      "weight": 0.5
+    },
+    {
+      "phrase": "verimlilik art",
+      "weight": 1
+    }
+  ],
+  "exclude": []
+}
